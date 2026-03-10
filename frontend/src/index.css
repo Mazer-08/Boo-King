@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Dark theme base */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #030712;
+  color: #f3f4f6;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}

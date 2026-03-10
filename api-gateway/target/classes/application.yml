@@ -1,0 +1,70 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  # Spring Cloud Gateway Routes
+  # Each route: id, uri (downstream service), predicates (which requests match), filters
+  cloud:
+    gateway:
+      routes:
+        # User Service Routes
+        - id: user-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - JwtAuthenticationFilter
+
+        # Movie Service Routes
+        - id: movie-service-movies
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/movies/**
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: movie-service-shows
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/shows/**
+          filters:
+            - JwtAuthenticationFilter
+
+        # Booking Service Routes
+        - id: booking-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/bookings/**
+          filters:
+            - JwtAuthenticationFilter
+
+      # Global CORS configuration
+      # Allows the React frontend (localhost:5173) to call the gateway
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"  # Vite dev server
+              - "http://localhost:3000"  # fallback
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+
+# JWT Secret — must match all services
+app:
+  jwt:
+    secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+
+logging:
+  level:
+    com.bookmyshow: DEBUG
+    org.springframework.cloud.gateway: DEBUG
